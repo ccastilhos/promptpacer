@@ -1,0 +1,13 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-15",
+    "note": "First release of promptpacer, built on effortless 1.72.0",
+    "detail": [
+      "Settings panel for VS Code: Look in cards, Save at the bottom, the panel stays open",
+      "Compact and Handoff bars on one line; usage in the VS Code status bar",
+      "Updates and bug reports go to this repository"
+    ],
+    "public": true
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "promptpacer",
+  "description": "promptpacer for the VS Code extension: automatic reasoning effort, cache countdown and a settings panel. Unofficial fork of effortless by HeyCubit.",
+  "owner": {
+    "name": "Cristian Castilhos",
+    "url": "https://github.com/ccastilhos"
+  },
+  "plugins": [
+    {
+      "name": "promptpacer",
+      "description": "promptpacer for VS Code: automatic reasoning effort, cache countdown, one-click Compact and Handoff, and a settings panel.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

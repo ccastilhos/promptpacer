@@ -1,0 +1,6 @@
+.claude-plugin/types/
+node_modules/
+*.log
+.jev-runs/
+bench/results/
+data/

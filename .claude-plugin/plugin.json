@@ -1,0 +1,604 @@
+{
+  "name": "promptpacer",
+  "version": "1.0.0",
+  "description": "Picks the reasoning effort for every prompt and shows effort, model, prompt cache countdown, context, 5h/7d usage and more in one configurable line above the prompt in the VS Code extension.",
+  "author": {
+    "name": "Cristian Castilhos",
+    "url": "https://github.com/ccastilhos"
+  },
+  "homepage": "https://github.com/ccastilhos/promptpacer",
+  "repository": "https://github.com/ccastilhos/promptpacer",
+  "license": "MIT",
+  "keywords": [
+    "effort",
+    "statusline",
+    "vscode",
+    "prompt-cache",
+    "context",
+    "usage"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "judge": {
+      "type": "string",
+      "title": "Judge",
+      "description": "Haiku (your own Claude login, no key) always judges handoffs and, unless Jev answers, the effort. auto: Jev as well when a TypeSafe key is set here or pasted in the settings panel. haiku: Haiku only, no key is used. jev: Jev as well.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "haiku",
+        "jev"
+      ]
+    },
+    "typesafeKey": {
+      "type": "string",
+      "title": "TypeSafe API key (optional, only for jev)",
+      "description": "For the Jev judge on TypeSafe (a third-party service: the prompt and the end of the last reply are sent to it). Stored as a secret by Claude Code. A TYPESAFE_API_KEY in the environment is never read.",
+      "sensitive": true,
+      "default": ""
+    },
+    "handoffSkill": {
+      "type": "string",
+      "title": "Handoff skill (optional)",
+      "description": "A skill or slash command that writes the Full handoff, e.g. session-handoff. Empty: promptpacer writes it itself (checks git, saves HANDOFF.md). Quick is always a fast fork with the built-in prompt.",
+      "default": ""
+    },
+    "handoffAfter": {
+      "type": "string",
+      "title": "After a handoff (first choice)",
+      "description": "What the handoff bar starts on; it then remembers your last choice. continue: clear and carry on. confirm: clear, the new chat says where things stand and waits. copy: keep the chat and copy the handoff.",
+      "default": "continue",
+      "options": [
+        "continue",
+        "confirm",
+        "copy"
+      ]
+    },
+    "effortBias": {
+      "type": "string",
+      "title": "Effort slider",
+      "description": "-2 cheaper to 2 smarter. Tips the judge's close calls that way; sure calls stay. 0: as the judge says.",
+      "default": "0",
+      "options": [
+        "-2",
+        "-1",
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "effortFloor": {
+      "type": "string",
+      "title": "Never below",
+      "description": "Auto never picks a lower effort than this.",
+      "default": "low",
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "effortCeiling": {
+      "type": "string",
+      "title": "Never above",
+      "description": "Auto never picks a higher effort than this.",
+      "default": "max",
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "hide": {
+      "type": "string",
+      "title": "Switched off",
+      "description": "Comma-separated: handoff (the footer button), timer (the cache countdown), reason (the judge's line), swamp (the context alert), hot (the running-low alert), cold (the cold-cache alert). Empty shows everything. The judge's line is off unless switched on.",
+      "default": "reason"
+    },
+    "modelAuto": {
+      "type": "string",
+      "title": "Cheaper model when it can (experimental)",
+      "description": "on: a prompt the judge calls simple may run on a cheaper model (Haiku 5.5 or Sonnet), never above the chat's own, when the switch pays. It rarely does in a chat that is in use: the other model rereads the whole chat. off (default): every prompt runs on the chat's model.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "helpers": {
+      "type": "string",
+      "title": "Effort for helpers",
+      "description": "on: every subagent (helper) the chat sends off gets an effort picked by the judge before it starts, so a quick search runs at low instead of the chat's effort. off (default): helpers run at the chat's effort.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "where": {
+      "type": "string",
+      "title": "Project place",
+      "description": "Where this group goes in the VS Code band: line 1, 2 or 3, at the start (s) or the end (e) of it, as 1e = line 1, end. Two groups cannot share one place.",
+      "default": "3s",
+      "options": [
+        "1s",
+        "1e",
+        "2s",
+        "2e",
+        "3s",
+        "3e"
+      ]
+    },
+    "detailRows": {
+      "type": "string",
+      "title": "Usage place",
+      "description": "Where this group goes in the VS Code band: line 1, 2 or 3, at the start (s) or the end (e) of it, as 1e = line 1, end. Two groups cannot share one place.",
+      "default": "2s",
+      "options": [
+        "1s",
+        "1e",
+        "2s",
+        "2e",
+        "3s",
+        "3e"
+      ]
+    },
+    "handoffButton": {
+      "type": "string",
+      "title": "Handoff button",
+      "description": "advised: the button is Compact, and turns into a glowing Handoff when Haiku says a fresh chat would pay off. always: the button is always Handoff.",
+      "default": "advised",
+      "options": [
+        "advised",
+        "always"
+      ]
+    },
+    "compactWith": {
+      "type": "string",
+      "title": "Compact with",
+      "description": "Which model writes the summary when the chat is compacted. haiku: Haiku 5.5 (far cheaper). sonnet or opus: that model. session: the chat's own model, as Claude Code does it.",
+      "default": "haiku",
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus",
+        "session"
+      ]
+    },
+    "swampAt": {
+      "type": "string",
+      "title": "Swamped at",
+      "description": "The swamp band shows once the context fills this percent of the window.",
+      "default": "70",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "40",
+        "50",
+        "60",
+        "70",
+        "80",
+        "90"
+      ]
+    },
+    "appearance": {
+      "type": "string",
+      "title": "Appearance",
+      "description": "auto: light panels when Claude Code's theme is light, dark otherwise. dark and light fix it.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "dark",
+        "light"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "title": "Theme",
+      "description": "The accent colour of everything promptpacer draws. violet (default), orange: Claude Code orange. rose: cherry-blossom pink, with falling petals.",
+      "default": "violet",
+      "options": [
+        "violet",
+        "orange",
+        "rose"
+      ]
+    },
+    "layout": {
+      "type": "string",
+      "title": "Look",
+      "description": "default: a dashboard band above the prompt (effort, Auto, cache, context, handoff). minimal: small buttons in the footer, no band. off: no band at all in VS Code (open settings with /promptpacer).",
+      "default": "default",
+      "options": [
+        "default",
+        "minimal",
+        "off"
+      ]
+    },
+    "whereGit": {
+      "type": "string",
+      "title": "Git status",
+      "description": "Git status counts: changed, untracked, ahead, behind and conflicted. off (default).",
+      "default": "off",
+      "options": [
+        "off",
+        "on"
+      ]
+    },
+    "ctxPct": {
+      "type": "string",
+      "title": "Context: share used",
+      "description": "VS Code line: show it (on, default) or not (off).",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "ctxTokens": {
+      "type": "string",
+      "title": "Context: tokens",
+      "description": "VS Code line: show it (on, default) or not (off).",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "frame": {
+      "type": "string",
+      "title": "Frame",
+      "description": "What wraps each group of the VS Code line: none, square [ ], angle ⟨ ⟩, dangle ⟪ ⟫, tort ⦗ ⦘, round2 ⟮ ⟯, or a drawn box (single, round, double, bold). Default: square.",
+      "default": "square",
+      "options": [
+        "none",
+        "square",
+        "angle",
+        "dangle",
+        "tort",
+        "round2",
+        "border",
+        "boxsingle",
+        "boxround",
+        "boxdouble",
+        "boxbold"
+      ]
+    },
+    "sep": {
+      "type": "string",
+      "title": "Separator",
+      "description": "Between the items of a group: dot, bar or slash. Default: dot.",
+      "default": "dot",
+      "options": [
+        "none",
+        "dot",
+        "bigdot",
+        "bar",
+        "thickbar",
+        "double",
+        "tdots",
+        "dashed",
+        "slashes",
+        "slash"
+      ]
+    },
+    "showCost": {
+      "type": "string",
+      "title": "Session cost",
+      "description": "VS Code line: show it (on) or not (off, default).",
+      "default": "off",
+      "options": [
+        "off",
+        "on"
+      ]
+    },
+    "showLines": {
+      "type": "string",
+      "title": "Session lines",
+      "description": "VS Code line: show it (on) or not (off, default).",
+      "default": "off",
+      "options": [
+        "off",
+        "on"
+      ]
+    },
+    "groupSep": {
+      "type": "string",
+      "title": "Group separator",
+      "description": "Between the groups of the VS Code line: space (default), dot, bullet, bar, thick bar, double bar, dotted bar, dashed bar, triple bar or slash.",
+      "default": "space",
+      "options": [
+        "space",
+        "dot",
+        "bigdot",
+        "bar",
+        "thickbar",
+        "double",
+        "tdots",
+        "dashed",
+        "slashes",
+        "slash"
+      ]
+    },
+    "whereName": {
+      "type": "string",
+      "title": "Project",
+      "description": "The folder name of the chat. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "whereBranch": {
+      "type": "string",
+      "title": "Branch",
+      "description": "The git branch, when there is one. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "use5h": {
+      "type": "string",
+      "title": "5h window",
+      "description": "The 5-hour window. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "use7d": {
+      "type": "string",
+      "title": "7d window",
+      "description": "The 7-day window. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "useBar": {
+      "type": "string",
+      "title": "Usage bar",
+      "description": "The bar. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "usePct": {
+      "type": "string",
+      "title": "Usage share",
+      "description": "The share used. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "useReset": {
+      "type": "string",
+      "title": "Usage reset",
+      "description": "The time until reset. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "ctxPos": {
+      "type": "string",
+      "title": "Context place",
+      "description": "Where this group goes in the VS Code band: line 1, 2 or 3, at the start (s) or the end (e) of it, as 1e = line 1, end. Two groups cannot share one place.",
+      "default": "1e",
+      "options": [
+        "1s",
+        "1e",
+        "2s",
+        "2e",
+        "3s",
+        "3e"
+      ]
+    },
+    "ctxMode": {
+      "type": "string",
+      "title": "Context look",
+      "description": "detailed, compact or hidden.",
+      "default": "detailed",
+      "options": [
+        "detailed",
+        "compact",
+        "hidden"
+      ]
+    },
+    "useMode": {
+      "type": "string",
+      "title": "Usage look",
+      "description": "detailed, compact or hidden.",
+      "default": "detailed",
+      "options": [
+        "detailed",
+        "compact",
+        "hidden"
+      ]
+    },
+    "whereMode": {
+      "type": "string",
+      "title": "Project and branch look",
+      "description": "detailed, compact or hidden.",
+      "default": "hidden",
+      "options": [
+        "detailed",
+        "compact",
+        "hidden"
+      ]
+    },
+    "ctxJoin": {
+      "type": "string",
+      "title": "Context with effort and model",
+      "description": "on (default): the context shares the frame of the effort and the model. off: it is a group of its own.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "ctxOrder": {
+      "type": "string",
+      "title": "Ctx order",
+      "description": "Comma-separated ids of the group's items, in the order they show. Default: time,cost,lines,pct,tokens",
+      "default": "time,cost,lines,pct,tokens"
+    },
+    "useOrder": {
+      "type": "string",
+      "title": "Use order",
+      "description": "Comma-separated ids of the group's items, in the order they show. Default: five,seven",
+      "default": "five,seven"
+    },
+    "whereOrder": {
+      "type": "string",
+      "title": "Where order",
+      "description": "Comma-separated ids of the group's items, in the order they show. Default: name,branch,git",
+      "default": "name,branch,git"
+    },
+    "mainMode": {
+      "type": "string",
+      "title": "Effort and model look",
+      "description": "Effort and model: Detailed, Compact or Hidden.",
+      "default": "detailed",
+      "options": [
+        "detailed",
+        "compact",
+        "hidden"
+      ]
+    },
+    "mainPos": {
+      "type": "string",
+      "title": "Effort and model position",
+      "description": "Effort and model: line and start or end.",
+      "default": "1s",
+      "options": [
+        "1s",
+        "1e",
+        "2s",
+        "2e",
+        "3s",
+        "3e"
+      ]
+    },
+    "statusUsage": {
+      "type": "string",
+      "title": "Usage in the status bar",
+      "description": "Marks the 5h and 7d usage as shown in ~/.claude/promptpacer-status.json, for an extension that puts it in VS Code's status bar. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "btnAuto": {
+      "type": "string",
+      "title": "Auto button",
+      "description": "Show the auto button on the VS Code line. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "btnCompact": {
+      "type": "string",
+      "title": "Compact button",
+      "description": "Show the compact button on the VS Code line. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "btnSettings": {
+      "type": "string",
+      "title": "Settings button",
+      "description": "Show the settings button on the VS Code line. on (default) or off.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "useJoin": {
+      "type": "string",
+      "title": "Usage joins previous group",
+      "description": "Put the group in the frame of the one before it. on or off (default).",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "whereJoin": {
+      "type": "string",
+      "title": "Project joins previous group",
+      "description": "Put the group in the frame of the one before it. on or off (default).",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "groupOrder": {
+      "type": "string",
+      "title": "Order of the line's groups",
+      "description": "VS Code line: the groups in order, as main, ctx, use and where joined by commas.",
+      "default": "main,ctx,use,where"
+    },
+    "mainLine": {
+      "type": "string",
+      "title": "Effort and model line",
+      "description": "VS Code line: same (next to the group before) or new (starts a new line).",
+      "default": "new",
+      "options": [
+        "same",
+        "new"
+      ]
+    },
+    "ctxLine": {
+      "type": "string",
+      "title": "Context line",
+      "description": "VS Code line: same (next to the group before) or new (starts a new line).",
+      "default": "same",
+      "options": [
+        "same",
+        "new"
+      ]
+    },
+    "useLine": {
+      "type": "string",
+      "title": "Usage line",
+      "description": "VS Code line: same (next to the group before) or new (starts a new line).",
+      "default": "new",
+      "options": [
+        "same",
+        "new"
+      ]
+    },
+    "whereLine": {
+      "type": "string",
+      "title": "Project line",
+      "description": "VS Code line: same (next to the group before) or new (starts a new line).",
+      "default": "new",
+      "options": [
+        "same",
+        "new"
+      ]
+    }
+  }
+}
