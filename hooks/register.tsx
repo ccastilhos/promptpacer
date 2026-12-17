@@ -798,10 +798,10 @@ async function dashboardBand($: EngineInterface, e: RenderInput<'AbovePrompt'>) 
     // The (transparent) border stays: in VS Code plain buttons get an outline only inside a Box with a border; without it
       // they turn into underlined text. No marginTop: it opened a gap above the line.
       <Box key="dash" flexDirection="row" alignItems="center" paddingX={0} backgroundColor="#00000000" borderStyle="round" borderColor="#00000000">
-        <Box key="dash-words" flexDirection="column" gap={1} flexGrow={1} flexShrink={1} minWidth={0}>
+        <Box key="dash-words" flexDirection="column" gap={0.22} flexGrow={1} flexShrink={1} minWidth={0}>
           {lines.map((items, L) => {
             return (
-              <Box key={`dash-line-${L}`} flexDirection="row" flexWrap="wrap" rowGap={0.5} alignSelf="flex-start">
+              <Box key={`dash-line-${L}`} flexDirection="row" flexWrap="wrap" rowGap={0.22} alignSelf="flex-start">
                 {boxStyle ? items.map((g, i) => <Box key={`vs-gb-${L}-${i}`} marginRight={i < items.length - 1 ? 1 : 0}>{g}</Box>) : items.flatMap((g, i) => i < items.length - 1 ? [g, <Text key={`vs-gap-${L}-${i}`} color={sepColor} bold={config.groupSep === 'thickbar'}>{config.groupSep === 'space' || narrowLine ? '  ' : ` ${groupSepChar} `}</Text>] : [g])}
               </Box>
             )
