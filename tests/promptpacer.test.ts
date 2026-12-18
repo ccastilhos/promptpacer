@@ -2981,6 +2981,29 @@ describe('dashboard', () => {
     await band.unmount()
   })
 
+  test("a setting saved in another chat reaches this one through the /config rows", { options: { layout: 'default' } } as never, async ($, on) => {
+    engine(on)
+    const mocked = mock.clock(on)
+    let appearance = 'dark'
+    on('config.list', () => ({ value: [{ key: 'promptpacer.appearance', label: 'Appearance', kind: 'choice', value: appearance, provider: { kind: 'engine' }, isLocked: false }] }) as never)
+    await start($, on)
+    await closeSetup($, DESK_BAND)
+    let band = await $.ui.mount(DESK_BAND)
+    await band.unmount()
+    await mocked.advance(100)
+    band = await $.ui.mount(DESK_BAND)
+    expect(await drawn(band)).toContain('"backgroundColor":"#141416"')
+    await band.unmount()
+    appearance = 'light'
+    await mocked.advance(5000)
+    band = await $.ui.mount(DESK_BAND)
+    await band.unmount()
+    await mocked.advance(100)
+    band = await $.ui.mount(DESK_BAND)
+    expect(await drawn(band)).toContain(lightHex('#141416', 'surface'))
+    await band.unmount()
+  })
+
   test('a new chat: Low picked by hand in another chat does not beat the effort the app is on when the first prompt goes', async ($, on) => {
     engine(on)
     mock.clock(on)

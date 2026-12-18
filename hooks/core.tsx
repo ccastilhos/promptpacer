@@ -60,12 +60,28 @@ export let appearanceCheckedAt = -Infinity
 export function applyAppearance() {
   setLight(config.appearance === 'light' || (config.appearance === 'auto' && claudeIsLight))
 }
+/**
+ * A save in one chat does not reload the others in the VS Code extension: each chat reads the plugin's /config rows
+ * again here and redraws when one changed, so a setting saved in one chat shows in all of them.
+ */
+async function refreshSettings($: EngineInterface, rows: { key: string; value?: unknown }[]) {
+  const live: Record<string, unknown> = {}
+  for (const row of rows) if (row.key.startsWith('promptpacer.')) live[row.key.slice('promptpacer.'.length)] = row.value
+  if (!Object.keys(live).length) return
+  const kept = (await $.store.get('savedSettings').catch(() => null)) as Record<string, string> | null
+  const next = { ...readConfig({ ...pluginOptions, ...live, ...(kept ?? {}) }), typesafeKey: config.typesafeKey }
+  if (JSON.stringify(next) === JSON.stringify(config)) return
+  config = next
+  applyTheme()
+  $.ui.invalidate('ui.render')
+}
 /** Reads Claude Code's theme row (at most every few seconds) and redraws when light or dark changed. */
 export async function refreshAppearance($: EngineInterface) {
   const now = await $.clock.now().catch(() => Date.now())
   if (now - appearanceCheckedAt < 4000) return
   appearanceCheckedAt = now
   const rows = await $.config.list().catch(() => [])
+  await refreshSettings($, rows)
   const value = rows.find(row => row.key === 'theme')?.value
   const lightNow = typeof value === 'string' && value.startsWith('light')
   if (lightNow === claudeIsLight) return
