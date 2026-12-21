@@ -15,9 +15,17 @@ export * from './svgs'
 // The ladders the two sliders walk, cheapest first.
 export const MODELS: { key: ModelKey; label: string; long: string; id: string }[] = [
   { key: 'haiku', label: 'Haiku', long: 'Haiku 5.5', id: 'claude-haiku-5-5' },
-  { key: 'sonnet', label: 'Sonnet', long: 'Sonnet 5.5', id: 'claude-sonnet-5-5' },
-  { key: 'opus', label: 'Opus', long: 'Opus 5.5', id: 'claude-opus-5-5' },
+  { key: 'sonnet', label: 'Sonnet', long: 'Sonnet 5.6', id: 'claude-sonnet-5-6' },
+  { key: 'opus', label: 'Opus', long: 'Opus 5.6', id: 'claude-opus-5-6' },
   { key: 'fable', label: 'Fable', long: 'Fable 5.1', id: 'claude-fable-5-1' },
+]
+// Who can write a compaction, besides the chat's own model. The plain 'sonnet' and 'opus' stay 5.5, as saved settings mean.
+export const COMPACT_WRITERS = [
+  { value: 'haiku', label: 'Haiku', long: 'Haiku 5.5', id: 'claude-haiku-5-5' },
+  { value: 'sonnet', label: 'Sonnet', long: 'Sonnet 5.5', id: 'claude-sonnet-5-5' },
+  { value: 'opus', label: 'Opus', long: 'Opus 5.5', id: 'claude-opus-5-5' },
+  { value: 'sonnet-5-6', label: 'Sonnet', long: 'Sonnet 5.6', id: 'claude-sonnet-5-6' },
+  { value: 'opus-5-6', label: 'Opus', long: 'Opus 5.6', id: 'claude-opus-5-6' },
 ]
 export const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 // What one token costs relative to an uncached input token, the same ratios on every Claude model. Measured over
@@ -26,7 +34,7 @@ export const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 export const WEIGHT = { input: 1, write: 1.25, read: 0.1, out: 5 }
 // Changing effort between two requests keeps the prompt cache on these models only. On Fable 5.1 and older Opus
 // the next request rewrote 56-100% of the cache (measured), which costs more than any effort can save.
-export const cacheSafe = (modelId: string) => /(opus|sonnet)-5-5/.test(modelId)
+export const cacheSafe = (modelId: string) => /(opus|sonnet)-5-[56]/.test(modelId)
 /**
  * The surface's element table, themed. VS Code's webview does not paint an absolutely placed layer over the art the way
  * the desktop app does, so the blank buttons laid over drawn icons there took no clicks: on vscode the table goes
@@ -609,7 +617,7 @@ export type JudgeConfig = {
   /** default: the dashboard band above the prompt; minimal: the footer's small buttons and no band. */
   layout: 'default' | 'minimal' | 'off'
   /** Who writes a compaction's summary: Haiku 5.5 (the default, a fraction of the price) or the chat's own model. */
-  compactWith: 'haiku' | 'sonnet' | 'opus' | 'session'
+  compactWith: 'haiku' | 'sonnet' | 'opus' | 'sonnet-5-6' | 'opus-5-6' | 'session'
   /** advised: the footer slot is Compact until Haiku advises a handoff. always: it is always the Handoff button. */
   handoffButton: 'advised' | 'always'
   detailRows: Pos
@@ -764,7 +772,7 @@ export function readConfig(options: unknown): JudgeConfig {
     ceiling: EFFORTS.includes(str(o.effortCeiling) as Effort) ? (str(o.effortCeiling) as Effort) : 'max',
     swampAt: SWAMP_STEPS.includes(Number(str(o.swampAt)) as (typeof SWAMP_STEPS)[number]) ? Number(str(o.swampAt)) : 70,
     layout: str(o.layout) === 'minimal' ? 'minimal' : str(o.layout) === 'off' ? 'off' : 'default',
-    compactWith: (['sonnet', 'opus', 'session'] as const).find(k => k === str(o.compactWith)) ?? 'haiku',
+    compactWith: (['sonnet', 'opus', 'sonnet-5-6', 'opus-5-6', 'session'] as const).find(k => k === str(o.compactWith)) ?? 'haiku',
     handoffButton: str(o.handoffButton) === 'always' ? 'always' : 'advised',
     detailRows: pos(o.detailRows, '2s'),
     ctxPos: pos(o.ctxPos, '1e'),

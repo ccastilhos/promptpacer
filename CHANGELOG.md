@@ -2,6 +2,12 @@
 
 All notable changes to promptpacer. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Compact with also offers Sonnet 5.6 and Opus 5.6.
+- Auto picks the effort on Sonnet 5.6 and Opus 5.6 too (it was paused there).
+- A simple prompt routed to a cheaper Sonnet or Opus now goes to 5.6.
+
 ## 1.0.0 — 2026-12-16
 
 First release. promptpacer is based on [effortless](https://github.com/HeyCubit/effortless) 1.72.0 by HeyCubit and

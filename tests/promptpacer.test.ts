@@ -673,9 +673,11 @@ describe('footer text', () => {
 })
 
 describe('helpers', () => {
-  test('cacheSafe: effort may change on Opus 5.5 and Sonnet 5.5 only', () => {
+  test('cacheSafe: effort may change on Opus and Sonnet 5.5 and 5.6 only', () => {
     expect(cacheSafe('claude-opus-5-5')).toBe(true)
     expect(cacheSafe('claude-sonnet-5-5[1m]')).toBe(true)
+    expect(cacheSafe('claude-opus-5-6')).toBe(true)
+    expect(cacheSafe('claude-sonnet-5-6')).toBe(true)
     expect(cacheSafe('claude-fable-5-1')).toBe(false)
     expect(cacheSafe('claude-opus-4-8')).toBe(false)
     expect(cacheSafe('claude-opus-5')).toBe(false)
@@ -1778,6 +1780,19 @@ describe('compaction by Haiku', () => {
     expect(toasts.join(' ')).toContain('Haiku could not compact')
   })
 
+  test('set to Sonnet 5.6, it writes the summary', { options: { compactWith: 'sonnet-5-6' } } as never, async ($, on) => {
+    engine(on, {}, 'claude-opus-5-5', said as never)
+    core(on)
+    const asked: string[] = []
+    on('model.complete', (_$, e) => {
+      asked.push(e.model)
+      return { value: { isAnswered: true as const, text: SUMMARY, usage: USAGE } }
+    })
+    const out = (await $.session.compact({} as SessionCompactInput)) as { messages?: { text: string }[] }
+    expect(asked[0]).toBe('claude-sonnet-5-6')
+    expect(out.messages?.[0]!.text).toContain('written by Sonnet 5.6')
+  })
+
   test("set to the chat's model, Claude Code compacts and Haiku is never asked", { options: { compactWith: 'session' } } as never, async ($, on) => {
     engine(on)
     const ran = core(on)
@@ -2817,16 +2832,16 @@ describe('dashboard', () => {
     // An hour and more on, the Opus cache is cold too: staying would write it all again, so Sonnet is worth it now.
     await mocked.advance(61 * 60_000)
     await ask('{"model":"sonnet","effort":"low","why":"small fix"}', 'add a log line here')
-    expect(sent.at(-1)).toBe('claude-sonnet-5-5')
+    expect(sent.at(-1)).toBe('claude-sonnet-5-6')
     // Opus warm again, Sonnet warm from the last reply: the switch reads a warm cache and goes ahead.
     await ask('{"model":"opus","effort":"high","why":"hard"}', 'debug the race in the queue')
     expect(sent.at(-1)).toBe('claude-opus-5-5')
     await ask('{"model":"sonnet","effort":"low","why":"small fix"}', 'fix the typo in the log line')
-    expect(sent.at(-1)).toBe('claude-sonnet-5-5')
+    expect(sent.at(-1)).toBe('claude-sonnet-5-6')
     // Twenty minutes on, a routed reply from the warm Sonnet must not restart the chat's countdown: Opus is still 40 min out.
     await mocked.advance(20 * 60_000)
     await ask('{"model":"sonnet","effort":"low","why":"small fix"}', 'fix another typo in the log line')
-    expect(sent.at(-1)).toBe('claude-sonnet-5-5')
+    expect(sent.at(-1)).toBe('claude-sonnet-5-6')
     expect(await cacheLine()).toContain('40 min left')
   })
 

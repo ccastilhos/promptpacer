@@ -33,7 +33,7 @@ them.
 **Model**
 
 - Cheaper when it can (experimental, off): simple prompts may run on Haiku or Sonnet.
-- Compact with: Haiku 5.5 (default, much cheaper), Sonnet 5.5, Opus 5.5 or the chat's own model.
+- Compact with: Haiku 5.5 (default, much cheaper), Sonnet 5.5 or 5.6, Opus 5.5 or 5.6, or the chat's own model.
 - ⭳ Compact and ⇄ Handoff: open those bars now.
 
 **Alerts**

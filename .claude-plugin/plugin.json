@@ -160,12 +160,14 @@
     "compactWith": {
       "type": "string",
       "title": "Compact with",
-      "description": "Which model writes the summary when the chat is compacted. haiku: Haiku 5.5 (far cheaper). sonnet or opus: that model. session: the chat's own model, as Claude Code does it.",
+      "description": "Which model writes the summary when the chat is compacted. haiku: Haiku 5.5 (far cheaper). sonnet or opus: that model, 5.5. sonnet-5-6 or opus-5-6: 5.6. session: the chat's own model, as Claude Code does it.",
       "default": "haiku",
       "options": [
         "haiku",
         "sonnet",
         "opus",
+        "sonnet-5-6",
+        "opus-5-6",
         "session"
       ]
     },
