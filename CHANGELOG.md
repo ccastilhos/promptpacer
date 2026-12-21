@@ -2,11 +2,16 @@
 
 All notable changes to promptpacer. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.1.0 — 2026-12-21
 
 - Compact with also offers Sonnet 5.6 and Opus 5.6.
 - Auto picks the effort on Sonnet 5.6 and Opus 5.6 too (it was paused there).
 - A simple prompt routed to a cheaper Sonnet or Opus now goes to 5.6.
+
+### Fixed
+
+- VS Code: a setting saved in one chat reaches the others without a reload.
+- VS Code: groups sit 4 px apart, as the space between plugins.
 
 ## 1.0.0 — 2026-12-16
 
