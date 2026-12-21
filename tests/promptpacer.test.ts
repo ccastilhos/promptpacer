@@ -3708,6 +3708,28 @@ describe('updates', () => {
     await ui.unmount()
   })
 
+  test('VS Code: the Updated card has no art behind the words, and Share is a plain button', DESK, async ($, on) => {
+    const v = { installed: '1.0.0', latest: '1.0.1' }
+    const w = world(on, v)
+    await start($)
+    await settle()
+    const ui = await $.ui.mount({ plugin: 'promptpacer', surface: 'vscode', ...BAND })
+    await pastSetup(ui)
+    await ui.press({ key: 'update-go' })
+    await settle()
+    v.installed = '1.0.1'
+    await start($)
+    await settle()
+    const text = await drawn(ui)
+    expect(text).toContain('Updated to 1.0.1')
+    expect(text).not.toContain('update-glow')
+    expect(text).toContain('"label":"Share"')
+    await ui.press({ key: 'update-share-go' })
+    await settle()
+    expect(w.copied).toEqual(['https://github.com/ccastilhos/promptpacer'])
+    await ui.unmount()
+  })
+
   test('Settings shows no Star link anywhere; it belongs on the Updated card only', DESK, async ($, on) => {
     world(on, { installed: '1.0.1', latest: '1.0.1' })
     await start($)

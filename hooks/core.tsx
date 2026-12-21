@@ -2987,7 +2987,10 @@ export function updateCardTree($: EngineInterface, e: Exclude<RenderInput<'Above
               // White and bold: the app's blue link was hard to see on the green and the check.
               own('update-link-box', <Text color="#ffffff" bold><Link href={WHATS_NEW_URL} label="What's new →" /></Text>),
               divider('update-div-1'),
-              own('update-share-box', (
+              own('update-share-box', e.surface === 'vscode' ? (
+                // VS Code lays nothing over the words: Share is a button with its own label.
+                <Button key="update-share-go" plain label="Share" onPress={share} />
+              ) : (
                 // The icon and the word, with a blank button laid over both: its hover veil covers the icon too.
                 <Box key="update-share" position="relative" flexDirection="row" alignItems="center" gap={1} paddingX={1} flexShrink={0}>
                   <Svg source={SHARE_MARK_SVG} alt="Share" width={14} height={14} />
@@ -3010,7 +3013,8 @@ export function updateCardTree($: EngineInterface, e: Exclude<RenderInput<'Above
   return (
     <Box key="update-card" position="relative" flexDirection="row" alignItems="center" paddingX={1} overflow="hidden"
       backgroundColor={landed ? UPDATED_BG : brandBg()} borderStyle="round" borderColor={landed ? UPDATED_EDGE : brandEdge()}>
-      {landed ? (
+      {/* VS Code paints no layer behind the words: the art would open up as a dark block above them. */}
+      {landed && e.surface !== 'vscode' ? (
         <Box key="update-glow" position="absolute" top={-1} left={0} bottom={-1}>
           <Svg source={UPDATED_GLOW_SVG} alt="promptpacer" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
         </Box>

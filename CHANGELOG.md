@@ -2,6 +2,12 @@
 
 All notable changes to promptpacer. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.1 — 2026-12-21
+
+### Fixed
+
+- VS Code: the "Updated" card no longer opens a large dark block, and Share is a button.
+
 ## 1.1.0 — 2026-12-21
 
 - Compact with also offers Sonnet 5.6 and Opus 5.6.
