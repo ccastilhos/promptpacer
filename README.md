@@ -195,21 +195,16 @@ place. Settings do not carry over from it.
 ### Usage in the status bar
 
 A plugin cannot draw in VS Code's status bar, so that part is a small VS Code extension, in
-[`vscode-status-bar/`](vscode-status-bar). It is optional and not on the Marketplace: build it from the repository
-(needs Node.js) and install it.
+[`vscode-status-bar/`](vscode-status-bar). It comes with promptpacer: at the start of a chat in VS Code, the plugin
+installs it if it is missing and updates it if it is older, with VS Code's own `code` command. After an update, reload
+the window.
 
-```bash
-git clone https://github.com/ccastilhos/promptpacer
-cd promptpacer/vscode-status-bar
-npx @vscode/vsce package --no-dependencies --skip-license -o claude-barra.vsix
-code --install-extension claude-barra.vsix
-```
+To do without it, switch off Settings › Look › Groups › 🕚 Usage › In the status bar, then uninstall the extension if it
+is already there. Uninstalling promptpacer leaves the extension: remove it in VS Code's Extensions view.
 
-Then reload the VS Code window. With Remote-SSH, WSL or a dev container, run the commands in the terminal of that
-window: the extension has to be where Claude Code runs.
-
-The usage shows after the first reply of a chat. To hide it, switch off Settings › Look › Groups › 🕚 Usage › In the
-status bar. The extension only reads `~/.claude/promptpacer-status.json`; it sends nothing.
+If it does not show up (`code` is not on the PATH, for example), download
+[`claude-barra.vsix`](vscode-status-bar/claude-barra.vsix) and run Extensions: Install from VSIX in VS Code. The
+extension only reads `~/.claude/promptpacer-status.json`; it sends nothing.
 
 ## Settings as plugin options
 
@@ -263,6 +258,7 @@ Everything the plugin sends, fetches, runs or writes.
 
 - **`git status`** in the chat's folder: at most every 10 s, only when the Project and branch group is shown.
 - **`claude plugin marketplace update` / `claude plugin update`**: when you press Update, and `marketplace update` when the git release check fails.
+- **`code --list-extensions`** (through `cmd` on Windows): at the start of each chat in VS Code, unless In the status bar is off. **`code --install-extension`** with the plugin's own `claude-barra.vsix`: when the extension is missing or older.
 - **`cp -R`** (macOS, Linux) or **`robocopy`** (Windows), from the installed version's folder to the one the chat runs from: after an Update, only when the two differ.
 
 **Files**

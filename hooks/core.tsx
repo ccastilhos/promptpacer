@@ -2869,6 +2869,28 @@ export async function runClaude($: EngineInterface, args: string[], opts: Parame
   }
   throw last
 }
+const BAR_ID = 'calanta.claude-barra'
+/** The status bar extension that comes with the plugin, installed in VS Code when it is missing or older. Runs at each
+ * chat's start, so a new plugin version brings its extension along. Nothing outside VS Code or with the switch off. */
+export async function installStatusBar($: EngineInterface) {
+  if ((await $.env.get('CLAUDE_CODE_ENTRYPOINT')) !== 'claude-vscode') return
+  const dir = `${$.plugin.root}/vscode-status-bar`
+  const ours = String(JSON.parse(String(await $.fs.read(`${dir}/package.json`))).version ?? '')
+  // Windows has code.cmd, which only cmd starts; the variable keeps cmd from running a `code` out of the project folder.
+  // On a Mac `code` is often not on the PATH.
+  const bins = /^[A-Za-z]:/.test((await homeDir($)) ?? '') ? [['cmd', '/d', '/c', 'code']] : [['code'], ['/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code']]
+  for (const bin of bins) {
+    const code = (...args: string[]) => $.process.run([...bin, ...args], { timeoutMs: 60_000, env: { NoDefaultCurrentDirectoryInExePath: '1' } })
+    const list = await code('--list-extensions', '--show-versions').catch(() => null)
+    if (!list || list.exitCode !== 0) continue
+    const have = list.stdout.split(/\r?\n/).find(l => l.startsWith(`${BAR_ID}@`))?.split('@')[1]
+    if (have && !isNewer(ours, have)) return
+    const r = await code('--install-extension', `${dir}/claude-barra.vsix`, '--force')
+    if (r.exitCode !== 0) $.ui.toast('promptpacer: could not install the status bar extension. The README says how to do it by hand.')
+    else $.ui.toast(have ? 'promptpacer: status bar extension updated. Reload the window to use it.' : 'promptpacer: installed its extension that shows the usage in the status bar.')
+    return
+  }
+}
 /** Update pressed: the marketplace and the plugin are updated as `claude plugin` does, then the plugins reloaded so
  * the new version runs in this chat. The new module shows "Updated" (see session.start). */
 export async function runUpdate($: EngineInterface, card: UpdateCard) {

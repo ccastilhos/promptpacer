@@ -3516,6 +3516,42 @@ describe('updates', () => {
   }
   const start = ($: Engine) => $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
 
+  /** What a chat's start runs of VS Code's `code`, with this version of the status bar extension there. */
+  async function barRuns($: Engine, on: On, have: string, env: Record<string, string>) {
+    engine(on, env)
+    on('session.start', (_$, e) => ({ cwd: e.cwd }) as never)
+    on('fs.read', (_$, e) => ({ value: String(e.path).endsWith('vscode-status-bar/package.json') ? JSON.stringify({ version: '0.0.2' }) : '' }) as never)
+    const ran: string[] = []
+    on('process.run', (_$, e) => {
+      const line = e.argv.join(' ')
+      if (/(^| )code /.test(line)) ran.push(line.replace(/\S*vscode-status-bar/, 'bar'))
+      return { value: { exitCode: 0, stdout: line.includes('--list-extensions') ? `other.one@9.0.0\r\n${have}\r\n` : '', stderr: '' } } as never
+    })
+    await start($)
+    await settle()
+    return ran
+  }
+  const VS = { CLAUDE_CODE_ENTRYPOINT: 'claude-vscode', HOME: '/home/me' }
+  const LOOK = 'code --list-extensions --show-versions', INSTALL = 'code --install-extension bar/claude-barra.vsix --force'
+  test('a chat in VS Code installs the status bar extension when it is missing', DESK, async ($, on) => {
+    expect(await barRuns($, on, '', VS)).toEqual([LOOK, INSTALL])
+  })
+  test('an older status bar extension is updated', DESK, async ($, on) => {
+    expect(await barRuns($, on, 'calanta.claude-barra@0.0.1', VS)).toEqual([LOOK, INSTALL])
+  })
+  test('the same status bar extension is left alone', DESK, async ($, on) => {
+    expect(await barRuns($, on, 'calanta.claude-barra@0.0.2', VS)).toEqual([LOOK])
+  })
+  test('outside VS Code no extension is looked for', DESK, async ($, on) => {
+    expect(await barRuns($, on, '', { HOME: '/home/me' })).toEqual([])
+  })
+  test('with In the status bar off no extension is looked for', { options: { layout: 'default', statusUsage: 'off' } } as never, async ($, on) => {
+    expect(await barRuns($, on, '', VS)).toEqual([])
+  })
+  test('on Windows code is started through cmd', DESK, async ($, on) => {
+    expect(await barRuns($, on, '', { ...VS, USERPROFILE: 'C:\\Users\\me' })).toEqual([`cmd /d /c ${LOOK}`, `cmd /d /c ${INSTALL}`])
+  })
+
   test('versions compare by number and releases.json gives its newest entry', () => {
     expect(isNewer('1.35.80', '1.35.79')).toBe(true)
     expect(isNewer('1.36.0', '1.35.99')).toBe(true)

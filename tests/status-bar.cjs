@@ -1,5 +1,6 @@
 // Runs vscode-status-bar/extension.js against a fake vscode and a temporary home: node tests/status-bar.cjs
 const assert = require('assert')
+const { execFileSync } = require('child_process')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -9,6 +10,12 @@ const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-bar-'))
 process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }))
 process.env.HOME = process.env.USERPROFILE = home
 fs.mkdirSync(path.join(home, '.claude'))
+
+// The .vsix the plugin installs holds these same sources: after a change, raise the version and pack it again, in
+// vscode-status-bar: npx @vscode/vsce package --no-dependencies --skip-license -o claude-barra.vsix
+const src = path.join(__dirname, '..', 'vscode-status-bar')
+for (const f of ['extension.js', 'package.json'])
+  assert.strictEqual(execFileSync('unzip', ['-p', path.join(src, 'claude-barra.vsix'), `extension/${f}`], { encoding: 'utf8' }), fs.readFileSync(path.join(src, f), 'utf8'), `claude-barra.vsix is out of date (${f})`)
 
 let items
 const vscode = {

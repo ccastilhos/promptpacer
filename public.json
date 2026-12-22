@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-22",
+    "note": "The usage in the status bar comes with the plugin",
+    "detail": [
+      "The VS Code extension that shows the 5h and 7d usage in the status bar is installed and updated by promptpacer",
+      "Switching off In the status bar hides it"
+    ],
+    "public": true
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-21",
     "note": "Fixes the Updated card in VS Code",
