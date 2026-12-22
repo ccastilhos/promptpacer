@@ -4,3 +4,4 @@ node_modules/
 .jev-runs/
 bench/results/
 data/
+*.vsix

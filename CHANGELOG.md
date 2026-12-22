@@ -2,6 +2,17 @@
 
 All notable changes to promptpacer. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- The VS Code extension that shows the 5-hour and 7-day usage in the status bar is now in the repository, in
+  `vscode-status-bar/` (0.0.2). The README says how to install it.
+
+### Fixed
+
+- Status bar extension: switching off In the status bar in Settings hides the usage.
+
 ## 1.1.1 — 2026-12-21
 
 ### Fixed

@@ -122,7 +122,7 @@ the effort already picked. You can lean the judge cheaper or smarter, and set a 
 
 The usage bars turn yellow at 70% and red at 90%.
 
-Usage can also go to the VS Code status bar, next to Claude Code:
+Usage can also go to the VS Code status bar, next to Claude Code, with a [small extension](#usage-in-the-status-bar):
 
 ![The 5-hour and 7-day usage in the VS Code status bar](docs/readme/status-bar.png)
 ![The same, in a window with no folder open](docs/readme/status-bar-blue.png)
@@ -192,6 +192,25 @@ Then run `/reload-plugins` or reload the VS Code window. A short setup opens abo
 If you have the original `effortless` installed, uninstall it first: both draw in the same
 place. Settings do not carry over from it.
 
+### Usage in the status bar
+
+A plugin cannot draw in VS Code's status bar, so that part is a small VS Code extension, in
+[`vscode-status-bar/`](vscode-status-bar). It is optional and not on the Marketplace: build it from the repository
+(needs Node.js) and install it.
+
+```bash
+git clone https://github.com/ccastilhos/promptpacer
+cd promptpacer/vscode-status-bar
+npx @vscode/vsce package --no-dependencies --skip-license -o claude-barra.vsix
+code --install-extension claude-barra.vsix
+```
+
+Then reload the VS Code window. With Remote-SSH, WSL or a dev container, run the commands in the terminal of that
+window: the extension has to be where Claude Code runs.
+
+The usage shows after the first reply of a chat. To hide it, switch off Settings › Look › Groups › 🕚 Usage › In the
+status bar. The extension only reads `~/.claude/promptpacer-status.json`; it sends nothing.
+
 ## Settings as plugin options
 
 Every option is also a plugin setting, so `/plugin configure promptpacer@promptpacer` works too:
@@ -248,7 +267,7 @@ Everything the plugin sends, fetches, runs or writes.
 
 **Files**
 
-- **`~/.claude/promptpacer-status.json`**: in VS Code, when the 5-hour or 7-day usage changes. Holds the usage and whether to show it, plus the chat's id and the time, for an extension that shows it in the status bar. All chats write the same file; the newest wins.
+- **`~/.claude/promptpacer-status.json`**: in VS Code, when the 5-hour or 7-day usage changes. Holds the usage and whether to show it, plus the chat's id and the time, for the [extension](#usage-in-the-status-bar) that shows it in the status bar. All chats write the same file; the newest wins.
 - **`~/.config/jev/.env`**: only when you paste a TypeSafe key in the panel.
 - **`HANDOFF.md`** in your project: only on a Full handoff.
 - **`promptpacer-bench-<time>.md` / `.json`** in the chat's folder: only when you run `/promptpacer bench`.

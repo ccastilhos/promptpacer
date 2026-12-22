@@ -1,0 +1,13 @@
+{
+  "name": "claude-barra",
+  "displayName": "Claude usage in the status bar",
+  "description": "Shows in the status bar the 5h and 7d usage that promptpacer writes.",
+  "version": "0.0.2",
+  "publisher": "calanta",
+  "repository": { "type": "git", "url": "https://github.com/ccastilhos/promptpacer.git", "directory": "vscode-status-bar" },
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js"
+}
